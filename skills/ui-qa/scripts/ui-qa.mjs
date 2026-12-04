@@ -230,9 +230,18 @@ function collect({ IGNORE, touch }) {
   // 10. текст, що накладається на інший текст
   for (let i = 0; i < leafText.length; i++) for (let j = i + 1; j < leafText.length; j++) {
     const a = leafText[i], b = leafText[j]; if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    { const blk = (e) => e.closest('p, li, h1, h2, h3, h4, h5, h6, blockquote, figcaption, label, dd, dt, td, th'); const ba = blk(a.el); if (ba && ba === blk(b.el)) continue; } // inline усередині одного абзацу
     const ix = Math.max(0, Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left)), iy = Math.max(0, Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top));
     const ar = ix * iy, sm = Math.min(a.r.width * a.r.height, b.r.width * b.r.height);
     if (sm > 0 && ar / sm > 0.25) out.overlap.push(`${desc(a.el)} ⟂ ${desc(b.el)}`);
+  }
+  // 11. форма без видимої кнопки відправки (напр., кнопка опинилась у згорнутому <details>)
+  if (scrollY < 2) for (const f of document.querySelectorAll('form')) {
+    if (ign(f) || !vis(f) || !f.getBoundingClientRect().height) continue;
+    const btns = [...f.querySelectorAll('button:not([type=button]):not([type=reset]), input[type=submit], [data-qa-primary]')];
+    if (!btns.length) continue;
+    const ok = btns.some((b) => { const q = b.getBoundingClientRect(); return q.width > 0 && q.height > 0 && vis(b) && visibleFrac(b, q) > 0.5; });
+    if (!ok) out.covered.push(`${desc(f)}: кнопка відправки форми не видна (прихована/згорнута) — ${btns.map(desc).slice(0, 2).join(', ')}`);
   }
   if (scrollY < 2) {
     const fixedTop = [...document.querySelectorAll('body *')].filter((e) => { const t = getComputedStyle(e); const q = e.getBoundingClientRect(); return t.position === 'fixed' && q.top <= 1 && q.height > 20 && q.height < H * 0.4 && q.width > W * 0.5 && t.visibility !== 'hidden'; });

@@ -222,6 +222,18 @@ async function audit(vp) {
   }
 
   // ── адресная строка: меняем высоту окна как браузер при скролле ──
+  // svh/lvh на телефоне не меняются при скрытии адресной строки, а в эмуляторе Chromium меняются вместе с окном.
+  // Чтобы не ловить ложный скачок, замораживаем их в px по текущей высоте (как на реальном устройстве).
+  if (vp.mobile) await page.evaluate(() => {
+    const k = innerHeight / 100;
+    const walk = (rules) => { for (const r of rules) {
+      if (r.cssRules) walk(r.cssRules);
+      if (!r.style) continue;
+      for (let i = 0; i < r.style.length; i++) { const p = r.style[i], v = r.style.getPropertyValue(p);
+        if (/[\d.]\s*[sl]vh/.test(v)) r.style.setProperty(p, v.replace(/([\d.]+)\s*[sl]vh/g, (_, n) => `${(+n * k).toFixed(2)}px`), r.style.getPropertyPriority(p)); }
+    } };
+    for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch {} }
+  });
   await page.evaluate(() => window.scrollTo(0, Math.min(document.documentElement.scrollHeight * 0.35, 3000)));
   await settle(page, 600);
   const before = await page.evaluate(() => {

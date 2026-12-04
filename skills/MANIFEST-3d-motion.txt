@@ -62,3 +62,4 @@ gsap-utils|greensock/gsap-skills@aed9cfd
 particle-system|iart-ai/webgl-animation-skills@50697d6
 shader-glsl|iart-ai/webgl-animation-skills@50697d6
 awwwards|tponscr-debug/claude-skill-awwwards@d18aa0c
+humanizer|blader/humanizer@a32f244 (MIT)

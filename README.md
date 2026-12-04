@@ -26,8 +26,8 @@ git clone --depth 1 https://github.com/feedee-ai/site-factory /tmp/site-factory 
 | `tech-gate` | LCP на 4G, вес, CLS загрузки и прокрутки, скачки от адресной строки, тяжёлые фильтры, разрешение картинок, пустые экраны; `images.py` режет srcset без апскейла |
 | `ui-qa` | 20 разрешений: переполнения, наложения, контраст, тач-зоны, без JS/анимаций |
 
-## Набор скиллов (26 ставятся, 52 — в `skills-later/`)
-**Ставятся:** site-brief, art-direction, critics, tech-gate, ui-qa · customer-research, offers, copywriting, copy-editing, marketing-psychology, cro, schema · impeccable, emil-design-eng, no-ai-design-slop · animate, review-animations, find-animation-opportunities, optimize-web-animations, gsap-core, gsap-scrolltrigger, gsap-timeline, gsap-performance, gsap-plugins, masked-reveal · output-skill.
+## Набор скиллов (27 ставятся, 52 — в `skills-later/`)
+**Ставятся:** site-brief, art-direction, critics, tech-gate, ui-qa · customer-research, offers, copywriting, copy-editing, marketing-psychology, cro, schema · impeccable, emil-design-eng, no-ai-design-slop · animate, review-animations, find-animation-opportunities, optimize-web-animations, gsap-core, gsap-scrolltrigger, gsap-timeline, gsap-performance, gsap-plugins, masked-reveal · humanizer · output-skill.
 
 **`skills-later/` — следующий этап (3D/WebGL, кино-скролл, видео), не ставятся по умолчанию** (`INSTALL_LATER=1 bash install.sh`): все `threejs-*`, webgl-3d-object, 3d-metal-material, 3d-retina-resolution, add-mouse-driven-orbit, shader-glsl, shaders-cursor-ripples, particle-system, spline-interactive, unicorn-studio, web3d-*, atmosphere-background, mesh-gradient-dark-blue-clean, build-awwwards-quality-sites, awwwards-animations, cinematic-*, horizontal-scroll-scenes, scroll-scrubbed-*, reveal-hover-effect, video-to-superprompt, gsap-react, gsap-frameworks, gsap-utils, apple-design, brandkit.
 

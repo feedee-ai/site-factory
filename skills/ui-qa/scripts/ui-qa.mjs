@@ -150,7 +150,9 @@ function collect({ IGNORE, touch }) {
     }
     return ((x1 - x0) * (y1 - y0)) / Math.max(1, r.width * r.height);
   };
-  const inFixed = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) { const p = getComputedStyle(a).position; if (p === 'fixed') return a; } return null; };
+  const inFixed = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) { const p = getComputedStyle(a).position; if (p === 'fixed' || p === 'sticky') return a; } return null; };
+  // візуально прихований (skip-link, sr-only): clip / 1px — це доступність, не баг
+  const srOnly = (el, r, s) => (r.width <= 2 && r.height <= 2) || (s.clip && s.clip !== 'auto') || /inset\(50%\)/.test(s.clipPath);
   const clippedByAncestor = (el, r) => { for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a); if (/(hidden|clip|auto|scroll)/.test(s.overflowX)) { const q = a.getBoundingClientRect(); if (q.right <= W + 1 && q.left >= -1) return true; } } return false; };
   const out = { overflow: [], textOverflow: [], overlap: [], tap: [], small: [], covered: [], images: [], texts: [], icons: [], clipped: [] };
   const all = [...document.querySelectorAll('body *')];
@@ -160,13 +162,14 @@ function collect({ IGNORE, touch }) {
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     const s = getComputedStyle(el);
     if (s.display === 'none' || s.visibility === 'hidden') continue;
+    if (srOnly(el, r, s) || (el.parentElement && srOnly(el.parentElement, el.parentElement.getBoundingClientRect(), getComputedStyle(el.parentElement)))) continue;
     const tag = el.tagName.toLowerCase();
     const inView = r.bottom > 0 && r.top < H;
     // 1. вихід за край екрана
     if ((r.right > W + 1 || r.left < -1) && s.position !== 'fixed' && !clippedByAncestor(el, r) && vis(el)) out.overflow.push(`${desc(el)} [${Math.round(r.left)}…${Math.round(r.right)} при ширині ${W}]`);
     if (!inView || !vis(el) || visibleFrac(el, r) < 0.5) continue;
     // 2. текст вилазить з коробки
-    if (s.overflowX === 'visible' && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && !['svg', 'path', 'use', 'line', 'picture', 'img', 'input', 'video', 'canvas', 'textarea', 'select'].includes(tag) && el.children.length === 0) out.textOverflow.push(`${desc(el)} (вміст ${el.scrollWidth}px > коробка ${el.clientWidth}px)`);
+    if (s.overflowX === 'visible' && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && !['svg', 'path', 'use', 'line', 'picture', 'img', 'input', 'video', 'canvas', 'textarea', 'select'].includes(tag) && el.children.length === 0 && (el.innerText || '').trim().length > 0) out.textOverflow.push(`${desc(el)} (вміст ${el.scrollWidth}px > коробка ${el.clientWidth}px)`);
     // 3. обрізаний текст (overflow hidden без три крапки)
     if (/(hidden|clip)/.test(s.overflowY + s.overflowX) && el.children.length === 0 && (el.innerText || '').trim().length > 2 && s.textOverflow !== 'ellipsis' && !s.webkitLineClamp?.match?.(/\d/) && (el.scrollHeight > el.clientHeight + 3 || el.scrollWidth > el.clientWidth + 3)) out.clipped.push(desc(el));
     // текстові листки
@@ -185,7 +188,7 @@ function collect({ IGNORE, touch }) {
       // 4. дрібний шрифт
       if (fs_ < 11 && touch) out.small.push(`${desc(el)} — ${fs_}px`);
       // 5. рядки налізають один на один
-      if (lh < fs_ * 0.95 && r.height > lh * 1.6) out.overlap.push(`${desc(el)}: перенос рядків при line-height ${Math.round(lh)}px < шрифт ${Math.round(fs_)}px — рядки накладаються`);
+      if (lh < fs_ * 0.85 && r.height > lh * 1.6) out.overlap.push(`${desc(el)}: перенос рядків при line-height ${Math.round(lh)}px < 0.85 × шрифт ${Math.round(fs_)}px — рядки накладаються`);
     }
     // 6. розмір зони натискання
     const interactive = el.matches('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=switch], [tabindex="0"]');

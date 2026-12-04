@@ -23,8 +23,9 @@ const target = args.find((a, i) => !a.startsWith('--') && !['--out', '--max'].in
 if (!target) { console.error('Укажите папку сайта или URL'); process.exit(2); }
 const OUT = path.resolve(opt('--out', 'critic-shots'));
 const MAX = Number(opt('--max', '14'));
-fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
+// чистим только свои кадры; facts.md и листы прошлых сайтов, положенные автором, остаются
+for (const f of fs.readdirSync(OUT)) if (/^(1440|390)-\d+\.jpg$|^sheet-(1440|390)\.jpg$|^index\.md$/.test(f)) fs.rmSync(path.join(OUT, f), { force: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 let server, url = target;

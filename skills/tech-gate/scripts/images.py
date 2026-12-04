@@ -59,7 +59,8 @@ for f in files:
     if W < NEED[a.role]:
         warn.append(f'{name}: исходник {W}px < {NEED[a.role]}px для роли {a.role} — будет мыло на retina. Возьми окно меньше (≤ {W // 2}px CSS) или другой кадр.')
     manifest[name] = {'src': f, 'width': W, 'height': H, 'role': a.role, 'variants': out}
-    base = '/' + os.path.relpath(a.out, 'site').replace(os.sep, '/') if a.out.startswith('site') else a.out
+    o = os.path.abspath(a.out).replace(os.sep, '/')
+    base = '/' + o.split('/site/', 1)[1] if '/site/' in o else a.out  # URL от корня сайта (папка site/)
     srcset = ', '.join(f"{base}/{v['file']} {v['w']}w" for v in out)
     mid = out[min(1, len(out) - 1)]
     print(f'<img src="{base}/{mid["file"]}" srcset="{srcset}" sizes="{SIZES[a.role]}" width="{W}" height="{H}" alt="" loading="lazy" decoding="async">')

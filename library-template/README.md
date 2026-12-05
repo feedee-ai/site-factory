@@ -1,4 +1,4 @@
-# 2bro-library (шаблон) — скопировать в ПРИВАТНЫЙ репо `feedee-ai/2bro-library`
+# Шаблон библиотеки — библиотека теперь в приватном `feedee-ai/2brolabs`, папка `docs/refs/` (см. `skills/art-direction/references/library.md`). Отсюда брать только `registry/` при первой записи в реестр.
 
 Вкус студии: референсы, библиотеки решений, реестр сделанных сайтов. Формат и использование — `site-factory/skills/art-direction/references/library.md`.
 

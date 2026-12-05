@@ -22,6 +22,8 @@
  *  7. Контент, скрытый до JS-анимации: после резкого перехода к секции (якорь, быстрый свайп)
  *     текст через 900 мс всё ещё невидим — блокер (пустые экраны)
  *  8. Шрифты: вес > 300 КБ, font-display: block/auto, больше 3 семейств
+ *  9. Безопасность (по файлам): ключи/токены в коде, .env/.git/.vercel в папке сайта, http-ресурсы — блокер;
+ *     target=_blank без noopener, нет заголовков безопасности в vercel.json — предупреждение
  */
 import { createRequire } from 'node:module';
 import http from 'node:http';
@@ -370,6 +372,42 @@ async function audit(vp) {
 function topHeavy(bytes) {
   return [...bytes.byUrl.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([u, v]) => `${u.split('/').pop().split('?')[0]} ${kb(v)}`).join(', ');
 }
+
+// ───────── безопасность статического сайта (по файлам папки) ─────────
+function securityScan(rootDir) {
+  const files = [];
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name === 'node_modules') continue; walk(f); } else files.push(f); } };
+  walk(rootDir);
+  const rel = (f) => path.relative(rootDir, f);
+  // 1. служебные файлы, которые не должны уехать на прод
+  const leak = files.filter((f) => /(^|\/)(\.env[^/]*|\.git\/|\.vercel\/|.*\.(pem|key|p12|sqlite|bak|log)$|id_rsa)/.test(rel(f)));
+  if (leak.length) B('security', `Служебные файлы в папке сайта (${leak.length}) — уедут на прод`, leak.slice(0, 6).map(rel).join(', '));
+  const SECRET = [/sk-(ant-|proj-)?[A-Za-z0-9_-]{20,}/, /AIza[0-9A-Za-z_-]{35}/, /ghp_[A-Za-z0-9]{30,}/, /github_pat_[A-Za-z0-9_]{30,}/, /xox[bap]-[A-Za-z0-9-]{20,}/, /AKIA[0-9A-Z]{16}/, /apify_api_[A-Za-z0-9]{20,}/, /\b\d{8,10}:[A-Za-z0-9_-]{35}\b/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/, /service_role/];
+  const secretHits = [], blankNoRel = [], httpRes = [], inlineHandlers = [];
+  for (const f of files) {
+    if (!/\.(html?|js|mjs|css|json|txt|xml|webmanifest)$/.test(f)) continue;
+    const t = fs.readFileSync(f, 'utf8');
+    for (const re of SECRET) { const m = t.match(re); if (m) secretHits.push(`${rel(f)}: ${m[0].slice(0, 12)}…`); }
+    if (/\.html?$/.test(f)) {
+      for (const m of t.matchAll(/<a\b[^>]*target=["']?_blank[^>]*>/gi)) if (!/rel=["'][^"']*noopener|rel=["'][^"']*noreferrer/i.test(m[0])) blankNoRel.push(rel(f));
+      for (const m of t.matchAll(/<(script|link|img|iframe|source|video)\b[^>]*(src|href)=["']http:\/\/[^"']+/gi)) httpRes.push(`${rel(f)}: ${m[0].slice(0, 80)}`);
+      if (/<form\b[^>]*action=["']http:\/\//i.test(t)) httpRes.push(`${rel(f)}: форма отправляет по http`);
+    }
+  }
+  if (secretHits.length) B('security', `Похоже на ключ/токен в коде сайта (${secretHits.length}) — виден всем в браузере`, secretHits.slice(0, 4).join(' | ') + ' → убрать, ключи только на сервере/в настройках среды');
+  if (httpRes.length) B('security', `Ресурсы по http:// (${httpRes.length}) — смешанный контент, браузер блокирует`, httpRes.slice(0, 3).join(' | '));
+  if (blankNoRel.length) W('security', `target="_blank" без rel="noopener" (${blankNoRel.length})`, [...new Set(blankNoRel)].slice(0, 4).join(', '));
+  // 2. заголовки безопасности в vercel.json (рядом с папкой сайта или в ней)
+  const vj = [path.join(rootDir, '..', 'vercel.json'), path.join(rootDir, 'vercel.json')].find((f) => fs.existsSync(f));
+  if (!vj) W('security', 'Нет vercel.json — не заданы заголовки безопасности и кэш', 'добавь headers: X-Content-Type-Options, Referrer-Policy, X-Frame-Options/CSP frame-ancestors, Permissions-Policy');
+  else {
+    const v = fs.readFileSync(vj, 'utf8');
+    const need = ['X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options|frame-ancestors', 'Permissions-Policy'].filter((h) => !new RegExp(h, 'i').test(v));
+    if (need.length) W('security', `vercel.json: нет заголовков ${need.join(', ')}`, 'headers для source "/(.*)": nosniff, strict-origin-when-cross-origin, DENY (или CSP frame-ancestors \'none\'), camera=(), microphone=(), geolocation=()');
+  }
+  metrics.security = { files: files.length, secrets: secretHits.length, leaks: leak.length, httpResources: httpRes.length, blankNoRel: blankNoRel.length };
+}
+if (!/^https?:\/\//.test(target)) securityScan(path.resolve(target));
 
 const VPS = [
   { name: 'mobile-390', w: 390, h: 844, dpr: 3, mobile: true, throttle: NET !== 'none' },

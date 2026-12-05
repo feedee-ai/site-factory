@@ -1,9 +1,13 @@
 # Библиотека студии ($LIBRARY) — приватно, не в site-factory
 
-site-factory публичный, поэтому всё, что является вкусом студии, чужими материалами или историей клиентов, лежит в **приватном** репо. Предложение: `feedee-ai/2bro-library` (создаёт основатель: github.com/new → Private; облачная сессия создать репо не может).
+site-factory публичный, поэтому вкус студии, чужие материалы и история клиентов лежат в **приватном** репо основателей. Библиотека одна: `feedee-ai/2brolabs`, папка `docs/refs/` (там уже разложены сохранёнки Instagram и Telegram «Полезное»). Отдельный `2bro-library` не заводим.
 
 ## Подключение в сессии
-`add_repo` owner `feedee-ai`, repo `2bro-library`, access `push` → `git clone --depth 1 … /home/user/2bro-library` → `LIBRARY=/home/user/2bro-library`. Не подключилось — работай без него и скажи в отчёте; реестр-строку отдай основателям текстом.
+`add_repo` owner `feedee-ai`, repo `2brolabs` (read; push — только чтобы дописать реестр) → `git clone --depth 1 -b <ветка с docs/refs> … /home/user/2brolabs` → `LIBRARY=/home/user/2brolabs/docs/refs`. Читай **только** `sites.md` (и `polezne.md`, раздел «Сайты»), не всё ядро компании. Не подключилось — работай без него и скажи в отчёте; реестр-строку отдай основателям текстом.
+
+Соответствие: `refs/INDEX.md` → `$LIBRARY/sites.md` (строка: ссылка · автор · что это и куда применить); `kits/` → `$LIBRARY/polezne.md`; реестр → `$LIBRARY/registry/directions.md` + `registry/shots/` (создать при первой записи). Решения из референсов — строкой в `docs/decisions.md` репо основателей.
+
+Ниже — исходная схема (если когда-то понадобится отдельный репо); форматы разбора и реестра действуют.
 
 ## Структура
 ```

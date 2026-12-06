@@ -8,7 +8,7 @@ Unbounded, Forum, Comfortaa, Geologica, Golos Text (как текстовый �
 
 ## С кириллицей ✓ (Google Fonts)
 **Гротески текстовые:** Inter Tight, IBM Plex Sans, Wix Madefor Text, Commissioner, Source Sans 3, Sofia Sans, Golos Text, Manrope, Rubik, Mulish, Jost, Ubuntu, Arsenal, Didact Gothic, Exo 2, Roboto Flex.
-**Гротески/дисплей с характером:** Wix Madefor Display, Sofia Sans Condensed / Extra Condensed, Roboto Condensed, Fira Sans Condensed, Dela Gothic One, Russo One, Tektur, Climate Crisis (ультраплакат), Seymour One, Stalinist One (только акцент), Train One / Rampart One / Reggae One (игровые).
+**Гротески/дисплей с характером:** Wix Madefor Display, Sofia Sans Condensed / Extra Condensed (⚠ по умолчанию болгарские формы кириллицы — «д», «л», «г» как рукописные; для UA/RU только с `lang="uk"` и проверкой глазами, иначе не брать), Roboto Condensed, Fira Sans Condensed, Dela Gothic One, Russo One, Tektur, Climate Crisis (ультраплакат), Seymour One, Stalinist One (только акцент), Train One / Rampart One / Reggae One (игровые).
 **Антиквы:** Literata, Source Serif 4, PT Serif, IBM Plex Serif, Alegreya, Lora, Vollkorn, EB Garamond, Merriweather, Bona Nova, Prata, Noto Serif Display, Old Standard TT, Yeseva One, Ledger, Kurale, Philosopher, Playfair Display, Cormorant / Cormorant Garamond, Gabriela.
 **Слэбы:** Roboto Slab, Podkova, Kelly Slab.
 **Моно:** JetBrains Mono, IBM Plex Mono, Fira Mono, Martian Mono, Victor Mono, Ubuntu Mono.

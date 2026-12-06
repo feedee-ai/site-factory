@@ -19,7 +19,7 @@ node ~/.claude/skills/tech-gate/scripts/tech-gate.mjs site --out tech-report    
 - Есть Agent tool → три вызова одним сообщением.
 - Нет (ты сам субагент или фоновая сессия) → три независимые сессии `claude -p` параллельно, ответ каждой в файл:
   ```bash
-  for r in art-director conversion tech-lead; do claude -p "$(cat critics/prompt-$r.txt)" --allowedTools Read,Glob,Grep,Bash > critics/r<N>-$r.json & done; wait
+  for r in art-director conversion tech-lead; do claude -p "$(cat "$PWD/critics/prompt-$r.txt")" --allowedTools Read,Glob,Grep,Bash > "$PWD/critics/r<N>-$r.json" & done; wait   # только абсолютные пути: запускай из корня проекта; в промптах — абсолютные пути к кадрам и коду
   ```
 `capture.mjs` чистит только свои кадры — `facts.md` и листы прошлых сайтов в `critic-shots/` переживают повторные круги.
 
